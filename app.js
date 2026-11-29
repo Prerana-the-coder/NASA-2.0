@@ -1,7 +1,7 @@
 'use strict';
 /* ============================================================
    NASA Planetary Analog Intelligence — Application Controller
-   Wiring 3D Globe, Scientific Engine, Knowledge Graph & UI
+   Wiring Solar System Scope, Scientific Engine, Knowledge Graph & UI
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -122,61 +122,121 @@ document.addEventListener('DOMContentLoaded', () => {
   let bestMatch = null;
   let G         = null; // Knowledge graph
   let currentWeights = ENG.defaultWeights();
+  const earthSiteCount = REGIONS.filter(region => region.body === 'earth').length;
+  const earthRole = document.querySelector('.planet-btn[data-body="earth"] .planet-role');
+  if (earthRole) earthRole.textContent = `${earthSiteCount} Terrestrial Analog Sites`;
+  const analogCandidatesFor = region => REGIONS.filter(candidate =>
+    region.body === 'earth' ? candidate.body !== 'earth' : candidate.body === 'earth'
+  );
 
   /* ============================================================
      TAB SWITCHING NAVIGATION
      ============================================================ */
   const navTabs = document.querySelectorAll('.nav-tab');
-  navTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
+  const PAGE_TABS = ['home', 'datasources', 'research'];
+  const MODAL_TABS = ['compare', 'knowledge'];
+  const NAV_ROUTES = [...PAGE_TABS, ...MODAL_TABS];
+  const ROUTE_TARGETS = {
+    home: 'tab-home',
+    compare: 'compareModal',
+    knowledge: 'graphModal',
+    datasources: 'tab-datasources',
+    research: 'tab-research'
+  };
+  const HASH_ROUTES = {
+    'tab-home': 'home',
+    compareModal: 'compare',
+    graphModal: 'knowledge',
+    'tab-datasources': 'datasources',
+    'tab-research': 'research',
+    home: 'home',
+    compare: 'compare',
+    knowledge: 'knowledge',
+    datasources: 'datasources',
+    research: 'research'
+  };
+  let currentPageRoute = 'home';
+
+  function setActiveNavTab(name) {
+    navTabs.forEach(tab => {
+      const active = tab.dataset.tab === name;
+      tab.classList.toggle('active', active);
+      if (active) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+  }
+
+  function showPage(name) {
+    if (!PAGE_TABS.includes(name)) return;
+    currentPageRoute = name;
+    setActiveNavTab(name);
+    document.getElementById('compareModal').style.display = 'none';
+    document.getElementById('graphModal').style.display = 'none';
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    const targetTab = document.getElementById('tab-' + name);
+    if (targetTab) targetTab.classList.add('active');
+    if (name === 'home') setTimeout(() => SOLAR.resize(), 50);
+  }
+
+  function showNavigationModal(name) {
+    if (!MODAL_TABS.includes(name)) return;
+    setActiveNavTab(name);
+    document.getElementById('compareModal').style.display = 'none';
+    document.getElementById('graphModal').style.display = 'none';
+    if (name === 'compare') openCompareModal();
+    else {
       SoundFX.click();
-      navTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
+      openGraphModal();
+    }
+  }
 
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      const targetTab = document.getElementById('tab-' + tab.dataset.tab);
-      if (targetTab) {
-        targetTab.classList.add('active');
-      }
+  function closeNavigationModal() {
+    if (MODAL_TABS.includes(HASH_ROUTES[location.hash.slice(1)])) {
+      history.replaceState(null, '', '#' + ROUTE_TARGETS[currentPageRoute]);
+    }
+    showPage(currentPageRoute);
+  }
 
-      if (tab.dataset.tab === 'home') {
-        setTimeout(() => GLOBE.resize(), 50);
-      }
+  function navigateToRoute(name) {
+    if (!NAV_ROUTES.includes(name)) return;
+    const targetHash = '#' + ROUTE_TARGETS[name];
+    if (location.hash === targetHash) {
+      const targetModal = name === 'compare' ? 'compareModal' : 'graphModal';
+      if (MODAL_TABS.includes(name) && document.getElementById(targetModal).style.display !== 'none') return;
+      openPageFromHash();
+    } else {
+      location.hash = ROUTE_TARGETS[name];
+    }
+  }
+
+  function openPageFromHash() {
+    const name = HASH_ROUTES[location.hash.slice(1)];
+    if (PAGE_TABS.includes(name)) showPage(name);
+    else if (MODAL_TABS.includes(name)) showNavigationModal(name);
+    else if (!name) showPage('home');
+  }
+  window.addEventListener('hashchange', openPageFromHash);
+
+  navTabs.forEach(tab => {
+    tab.addEventListener('click', event => {
+      event.preventDefault();
+      if (tab.dataset.tab !== 'compare' && tab.dataset.tab !== 'knowledge') SoundFX.click();
+      navigateToRoute(tab.dataset.tab);
     });
   });
 
   /* ============================================================
-     3D GLOBE INITIALIZATION & TELEMETRY
+     SOLAR SYSTEM SCOPE (CENTER HERO, planets.js)
      ============================================================ */
-  const globeHost = document.getElementById('globeHost');
-  GLOBE.init(globeHost, {
-    select(regionId) {
-      selectRegion(regionId);
-    },
+  SOLAR.init(document.getElementById('solarHero'), {
+    // person clicked Earth / Moon / Mars in the scope
     body(bodyId) {
       selectBody(bodyId);
     },
-    pick(bodyId, lat, lon) {
-      updateCoords(lat, lon);
-      if (document.getElementById('scoutLat')) {
-        document.getElementById('scoutLat').value = lat.toFixed(3);
-        document.getElementById('scoutLon').value = lon.toFixed(3);
-      }
-    },
-    hover(h) {
-      if (h) updateCoords(h.lat, h.lon);
-    },
-    rotateState(on) {
-      // update rotation button state if needed
+    // person picked an analog site chip or a site from the scope search
+    region(regionId) {
+      selectRegion(regionId, true, true);
     }
-  });
-
-  document.getElementById('zoomIn').addEventListener('click', () => GLOBE.zoom(0.72));
-  document.getElementById('zoomOut').addEventListener('click', () => GLOBE.zoom(1.35));
-  document.getElementById('zoomReset').addEventListener('click', () => GLOBE.reset());
-  document.getElementById('toggleRotation').addEventListener('click', () => {
-    const isRotating = GLOBE.toggleRotate();
-    document.getElementById('toggleRotation').style.color = isRotating ? 'var(--accent-cyan)' : 'var(--text-muted)';
   });
 
   /* ============================================================
@@ -191,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function selectBody(bodyId) {
     SoundFX.planet();
     selBody = bodyId;
-    GLOBE.setMain(bodyId);
+    SOLAR.focus(bodyId);
 
     document.querySelectorAll('.planet-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.body === bodyId);
@@ -218,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const orb = document.getElementById('miniOrb');
     if (bodyId === 'earth') {
       orb.className = 'mini-orb earth-thumb';
-      document.getElementById('overviewSub').textContent = '14 Terrestrial Analog Sites';
+      document.getElementById('overviewSub').textContent = `${regs.length} Terrestrial Analog Sites`;
       document.getElementById('statLbl2').textContent = 'Land Coverage';
       document.getElementById('statVal2').textContent = '29.2%';
       document.getElementById('statLbl3').textContent = 'Water Coverage';
@@ -249,13 +309,42 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ============================================================
      REGION SELECTION & SCIENTIFIC PROFILE UPDATES
      ============================================================ */
-  function selectRegion(regionId, flyTo = true) {
+  const homeGrid = document.getElementById('homeGrid');
+  const regionProfileOverlay = document.getElementById('regionProfileOverlay');
+
+  function openRegionProfile() {
+    homeGrid.classList.add('has-region-selection');
+    regionProfileOverlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('region-profile-open');
+    document.getElementById('regionProfileClose').focus();
+  }
+
+  function closeRegionProfile() {
+    homeGrid.classList.remove('has-region-selection');
+    regionProfileOverlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('region-profile-open');
+  }
+
+  document.getElementById('regionProfileClose').addEventListener('click', closeRegionProfile);
+  regionProfileOverlay.addEventListener('click', event => {
+    if (event.target === regionProfileOverlay) closeRegionProfile();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && homeGrid.classList.contains('has-region-selection')) {
+      closeRegionProfile();
+    }
+  });
+
+  function selectRegion(regionId, flyTo = true, revealProfile = false) {
     if (!REG[regionId]) return;
     SoundFX.click();
     selRegion = regionId;
+    if (revealProfile) openRegionProfile();
     const r = REG[regionId];
 
-    GLOBE.select(regionId, flyTo);
+    SOLAR.setActiveRegion(regionId);
+    if (flyTo) SOLAR.focus(r.body);
+    updateCoords(r.lat, r.lon);
 
     if (r.body !== selBody) {
       selectBody(r.body);
@@ -284,13 +373,14 @@ document.addEventListener('DOMContentLoaded', () => {
       bannerImg.alt = r.name;
     }
 
-    // Best Extraterrestrial Analog Match calculation
-    const candidates = REGIONS.filter(x => x.body !== r.body);
+    // Rank Earth analogs for off-world targets, and off-world counterparts for Earth sites.
+    bestMatch = null;
+    const candidates = analogCandidatesFor(r);
     const ranked = ENG.rank(r, candidates, { weights: currentWeights });
 
     if (ranked.length) {
       bestMatch = ranked[0];
-      const matchScore = Math.round(bestMatch.adjusted || bestMatch.raw || 0);
+      const matchScore = Math.round(bestMatch.adjusted ?? 0);
 
       document.getElementById('matchPct').textContent = matchScore + '%';
 
@@ -304,11 +394,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Dynamic Synthesis Note
       const expl = ENG.explain(bestMatch);
-      let note = `High similarity to ${bestMatch.B.name} due to matching `;
+      const analogType = r.body === 'earth' ? 'extraterrestrial counterpart' : 'terrestrial analog candidate';
+      let note = `${bestMatch.B.name} is the top-ranked ${analogType}. Confidence-adjusted screening score: ${bestMatch.adjusted.toFixed(1)}% across ${bestMatch.usedCount} comparable parameters; this relative score is not a probability or confirmed equivalence. `;
       if (expl.similar.length) {
-        note += expl.similar.map(s => s.split('(')[0].trim().toLowerCase()).join(', ') + '.';
+        note += 'Strongest available alignments: ' + expl.similar.map(s => s.split('(')[0].trim().toLowerCase()).join(', ') + '.';
       } else {
-        note += 'geomorphic and environmental parameters.';
+        note += 'No individual parameter similarity reached 50%.';
       }
       document.getElementById('regionNoteText').textContent = note;
     } else {
@@ -593,17 +684,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!svgEl) return;
 
     const focusId = selRegion ? 'r:' + selRegion : 'r:atacama';
-    const egoNodes = GRAPH.ego(G, focusId, 2);
-    const nodeIds = [...egoNodes].slice(0, 42);
-
-    const subgraphEdges = G.edges.filter(e => egoNodes.has(e.a) && egoNodes.has(e.b));
+    const parentId = 'planet:' + G.nodes[focusId].body;
+    const relatedIds = G.adj[focusId].map(({ to }) => to)
+      .filter(id => G.nodes[id].type !== 'planet' && G.nodes[id].type !== 'region')
+      .slice(0, 6);
+    const nodeIds = [...new Set([parentId, focusId, ...relatedIds])];
+    const nodeIdSet = new Set(nodeIds);
+    const subgraphEdges = G.edges.filter(e => nodeIdSet.has(e.a) && nodeIdSet.has(e.b));
     const positions = GRAPH.layout(nodeIds, subgraphEdges, 460, 200, 180);
 
     const svgContent = GRAPH.svg(G, positions, {
       focus: focusId,
       edges: subgraphEdges,
       query: '',
-      edgeSel: null
+      edgeSel: null,
+      labelMaxChars: 11
     });
 
     svgEl.innerHTML = svgContent;
@@ -774,12 +869,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. General Region Match Query
     const matched = REGIONS.find(r => q.includes(r.id) || q.includes(r.name.toLowerCase().split('(')[0].trim()));
     if (matched) {
-      const topMatches = ENG.rank(matched, REGIONS.filter(x => x.body !== matched.body)).slice(0, 2);
+      const topMatches = ENG.rank(matched, analogCandidatesFor(matched)).slice(0, 2);
       let res = `<strong>${matched.name} (${BODIES[matched.body].name}):</strong><br>${matched.desc}<br><br>`;
       if (topMatches.length) {
-        res += `<strong>Best Analog Matches:</strong><ol>`;
+        res += `<strong>Top-ranked screening analogs (relative scores, not probabilities):</strong><ol>`;
         topMatches.forEach(tm => {
-          res += `<li><strong>${tm.B.name}</strong> — ${Math.round(tm.adjusted)}% match score.</li>`;
+          res += `<li><strong>${tm.B.name}</strong> — ${Math.round(tm.adjusted)}% confidence-adjusted screening score.</li>`;
         });
         res += `</ol>`;
       }
@@ -787,7 +882,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     return `
-      Planetary Analog Intelligence combines 15 multi-body parameters (temperature, pressure, slope, mineralogy, radiation, water indicator) using a normalized Gaussian distance kernel. You can ask about specific sites (e.g. <em>Lonar Crater, Ladakh, Kutch, Atacama, Shackleton Crater</em>) or hardware testing suitability.
+      The catalog uses 15 curated planetary parameters and a normalized Gaussian screening index; its scores are relative, not probabilities or validated scientific equivalence. Off-world targets are ranked against Earth analog sites. Data coverage and source quality vary by parameter. Ask about sites (e.g. <em>Lonar Crater, Ladakh, Kutch, Atacama, Shackleton Crater</em>) or hardware testing suitability.
     `;
   }
 
@@ -795,14 +890,14 @@ document.addEventListener('DOMContentLoaded', () => {
      DYNAMIC 3D ANALOG TRAJECTORY ARCS
      ============================================================ */
   function updateDynamicAnalogArcs(r) {
-    const candidates = REGIONS.filter(x => x.body !== r.body);
+    const candidates = analogCandidatesFor(r);
     const ranked = ENG.rank(r, candidates, { weights: currentWeights });
     const topArcs = ranked.slice(0, 3).map(c => ({
       from: r.id,
       to: c.B.id,
       color: c.adjusted > 70 ? 0x7cf0b5 : (c.adjusted > 45 ? 0x38d8ff : 0xff8a50)
     }));
-    GLOBE.setLinks(topArcs);
+    SOLAR.setLinks(topArcs);
   }
 
   /* ============================================================
@@ -883,10 +978,6 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ============================================================
      SCOUT MODE / TWIN FINDER
      ============================================================ */
-  document.getElementById('scoutModeBtn').addEventListener('click', () => {
-    document.querySelector('[data-tab=explore]').click();
-  });
-
   function initScoutMode() {
     const targetSelect = document.getElementById('scoutTargetSelect');
     if (!targetSelect) return;
@@ -906,7 +997,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const target = REG[targetId];
     if (!target) return;
 
-    GLOBE.setCustom('earth', lat, lon);
+    SOLAR.focus('earth');
 
     // Compute closest Earth analogs to target
     const earthAnalogs = REGIONS.filter(r => r.body === 'earth');
@@ -918,8 +1009,10 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="analog-grid" style="margin-top:12px">
         ${ranked.slice(0, 3).map((rk, i) => `
           <div class="analog-card" data-id="${rk.B.id}">
-            <div class="analog-card-badge">#${i + 1} &bull; ${Math.round(rk.adjusted)}% Match</div>
-            <div class="analog-card-name">${rk.B.name}</div>
+            <div class="analog-card-top">
+              <div class="analog-card-name">${rk.B.name}</div>
+              <div class="analog-card-badge">#${i + 1} &bull; ${Math.round(rk.adjusted)}% Match</div>
+            </div>
             <div class="analog-card-loc">Elevation: ${rk.B.v.elev}m | Temp: ${rk.B.v.temp}°C</div>
             <div class="analog-card-desc">${rk.B.desc.slice(0, 110)}...</div>
           </div>
@@ -966,8 +1059,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       return `
         <div class="analog-card" data-id="${r.id}">
-          ${isNewBadge}
-          <div class="analog-card-name">${r.name}</div>
+          <div class="analog-card-top">
+            <div class="analog-card-name">${r.name}</div>
+            ${isNewBadge}
+          </div>
           <div class="analog-card-loc">📍 ${r.country || 'Global'} &bull; ${Math.abs(r.lat)}°${r.lat>=0?'N':'S'}, ${Math.abs(r.lon)}°${r.lon>=0?'E':'W'}</div>
           <div class="analog-card-desc">${r.desc}</div>
           <div class="analog-card-params">${chips}</div>
@@ -990,41 +1085,6 @@ document.addEventListener('DOMContentLoaded', () => {
       renderAnalogsCatalogue(pill.dataset.filter);
     });
   });
-
-  /* ============================================================
-     MISSIONS TIMELINE TAB
-     ============================================================ */
-  function renderMissionsTimeline() {
-    const container = document.getElementById('missionsTimeline');
-    if (!container) return;
-
-    const allMissions = [
-      ...MISSIONS,
-      ...UPCOMING.map(u => ({ ...u, start: '2026-2028', type: 'Upcoming Exploration', agency: 'NASA / ESA', instruments: [] }))
-    ];
-
-    container.innerHTML = allMissions.map(m => {
-      const year = m.start ? m.start.split('-')[0] : '2026';
-      const instStr = m.instruments && m.instruments.length ? `<strong>Instruments:</strong> ${m.instruments.join(', ')}<br>` : '';
-
-      return `
-        <div class="timeline-item">
-          <div class="timeline-date">
-            <span class="timeline-year">${year}</span>
-            <span class="timeline-month">${m.status.includes('Active') ? 'OPERATIONAL' : 'MISSION'}</span>
-          </div>
-          <div class="timeline-body">
-            <div class="timeline-title">${m.name} <span class="mission-status ${m.status.includes('Active') ? 'status-active' : 'status-completed'}">${m.status}</span></div>
-            <div class="timeline-agency">${m.agency} &bull; Target: ${BODIES[m.body].name}</div>
-            <div class="timeline-note">
-              ${instStr}
-              ${m.note || ''}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
 
   /* ============================================================
      DATA SOURCES TAB & SCIENTIFIC DATA EXPORTERS
@@ -1683,6 +1743,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('viewCompDetails').addEventListener('click', openCompareModal);
   document.getElementById('compareModalClose').addEventListener('click', () => {
     document.getElementById('compareModal').style.display = 'none';
+    closeNavigationModal();
   });
 
   function openCompareModal() {
@@ -1851,8 +1912,8 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="cmp-lens-score-num">${scorePct}%</span>
             </div>
           </div>
-          <div class="cmp-lens-score-label">Analog Match</div>
-          <div style="font-size:0.68rem;color:var(--text-dark);margin-top:2px;">κ = ${cmp.kappa.toFixed(2)} (${cmp.level})</div>
+          <div class="cmp-lens-score-label">Screening score</div>
+          <div style="font-size:0.68rem;color:var(--text-dark);margin-top:2px;">Evidence-grade factor κ = ${cmp.kappa.toFixed(2)}</div>
 
           <div class="cmp-delta-chips">
             <span class="cmp-delta-chip" title="Temperature Delta">ΔT: ${dTemp}</span>
@@ -1885,8 +1946,8 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
 
       <div class="cmp-meta" style="text-align:center;margin-bottom:12px">
-        Raw Gaussian Similarity: <strong>${cmp.raw !== null ? cmp.raw.toFixed(1) : '—'}%</strong> &bull;
-        Confidence Index: <strong>${cmp.level} (κ=${cmp.kappa.toFixed(2)})</strong> &bull;
+        Raw weighted screening similarity: <strong>${cmp.raw !== null ? cmp.raw.toFixed(1) : '—'}%</strong> &bull;
+        Evidence-grade confidence: <strong>${cmp.level} (κ=${cmp.kappa.toFixed(2)})</strong> &bull;
         ${cmp.usedCount} parameters evaluated (${cmp.missingCount} missing)
       </div>
     `;
@@ -1894,7 +1955,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (expl.similar.length) {
       html += `
         <div style="margin:10px 0;padding:10px;background:rgba(124,240,181,0.08);border-left:3px solid var(--accent-emerald);border-radius:4px;font-size:0.76rem">
-          <strong style="color:var(--accent-emerald)">Key Analog Corroborations:</strong>
+          <strong style="color:var(--accent-emerald)">Closest Parameter Similarities:</strong>
           <ul style="margin:4px 0 0 16px">${expl.similar.map(s => `<li>${s}</li>`).join('')}</ul>
         </div>
       `;
@@ -1903,7 +1964,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (expl.differs.length) {
       html += `
         <div style="margin:10px 0;padding:10px;background:rgba(255,138,80,0.08);border-left:3px solid var(--accent-mars);border-radius:4px;font-size:0.76rem">
-          <strong style="color:var(--accent-mars)">Critical Analogy Divergences:</strong>
+          <strong style="color:var(--accent-mars)">Largest Parameter Differences:</strong>
           <ul style="margin:4px 0 0 16px">${expl.differs.map(s => `<li>${s}</li>`).join('')}</ul>
         </div>
       `;
@@ -1916,7 +1977,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <th>Parameter</th>
             <th>${a.name}</th>
             <th>${b.name}</th>
-            <th>Similarity</th>
+            <th>Parameter similarity</th>
           </tr>
         </thead>
         <tbody>
@@ -1949,20 +2010,27 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ============================================================
      KNOWLEDGE GRAPH FULL MODAL
      ============================================================ */
-  document.getElementById('toolKnowledge').addEventListener('click', openGraphModal);
-  document.getElementById('exploreNetworkBtn').addEventListener('click', openGraphModal);
+  document.getElementById('toolKnowledge').addEventListener('click', () => openGraphModal());
+  document.getElementById('exploreNetworkBtn').addEventListener('click', () => openGraphModal());
   document.getElementById('graphModalClose').addEventListener('click', () => {
     document.getElementById('graphModal').style.display = 'none';
+    closeNavigationModal();
   });
 
   let graphPositions = null;
+  let graphLayoutKey = null;
   let selectedGraphNode = null;
   let selectedGraphEdge = null;
+  let scopedGraphNode = null;
+  let visibleGraphEdgeIds = new Set();
   let graphSearchFrame = 0;
 
   function openGraphModal(nodeId) {
     document.getElementById('graphModal').style.display = '';
     selectedGraphNode = nodeId || (selRegion ? 'r:' + selRegion : 'r:atacama');
+    scopedGraphNode = G && G.nodes[selectedGraphNode] && (G.nodes[selectedGraphNode].type === 'region' || G.nodes[selectedGraphNode].type === 'planet')
+      ? selectedGraphNode
+      : null;
     selectedGraphEdge = null;
     if (!nodeId) {
       document.getElementById('graphSearch').value = '';
@@ -1978,31 +2046,109 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterRelation = document.getElementById('graphRelationFilter').value;
     const searchVal  = (document.getElementById('graphSearch').value || '').toLowerCase();
     const nodeIds = Object.keys(G.nodes);
-    if (!graphPositions) graphPositions = GRAPH.layout(nodeIds, G.edges, 920, 480, 120);
-    const matchingNodes = nodeIds.filter(id => {
-      const node = G.nodes[id];
-      return (!filterType || node.type === filterType) && (!searchVal || node.label.toLowerCase().includes(searchVal));
+    const scopeNode = scopedGraphNode && G.nodes[scopedGraphNode] &&
+      (G.nodes[scopedGraphNode].type === 'region' || G.nodes[scopedGraphNode].type === 'planet')
+      ? scopedGraphNode
+      : null;
+    const scopeType = scopeNode ? G.nodes[scopeNode].type : null;
+    const scopeNodeIds = new Set();
+    let scopeEdges = G.edges;
+    const scopeAnchors = [];
+    if (scopeType === 'planet') {
+      const locationIds = new Set(nodeIds.filter(id => G.nodes[id].type === 'region' && G.nodes[id].body === G.nodes[scopeNode].body));
+      scopeAnchors.push(scopeNode);
+      scopeNodeIds.add(scopeNode);
+      scopeEdges = G.edges.filter(edge => {
+        if (edge.status === 'hierarchy') return edge.a === scopeNode && locationIds.has(edge.b);
+        const aIsLocation = locationIds.has(edge.a), bIsLocation = locationIds.has(edge.b);
+        return (aIsLocation && G.nodes[edge.b].type !== 'region') || (bIsLocation && G.nodes[edge.a].type !== 'region');
+      });
+    } else if (scopeType === 'region') {
+      const parentId = 'planet:' + G.nodes[scopeNode].body;
+      scopeAnchors.push(parentId, scopeNode);
+      scopeNodeIds.add(parentId);
+      scopeNodeIds.add(scopeNode);
+      scopeEdges = G.edges.filter(edge => {
+        if (edge.status === 'hierarchy') return edge.a === parentId && edge.b === scopeNode;
+        if (edge.a !== scopeNode && edge.b !== scopeNode) return false;
+        const otherNodeId = edge.a === scopeNode ? edge.b : edge.a;
+        return G.nodes[otherNodeId].type !== 'region';
+      });
+    } else if (filterType === 'planet') {
+      scopeEdges = G.edges.filter(edge => edge.status === 'hierarchy');
+    }
+    scopeEdges.forEach(edge => {
+      scopeNodeIds.add(edge.a);
+      scopeNodeIds.add(edge.b);
     });
-    const matchingEdges = G.edges.filter(edge =>
+    const candidates = scopeType ? scopeNodeIds : filterType === 'planet'
+      ? new Set(scopeNodeIds)
+      : new Set(nodeIds);
+    const matchingEdges = scopeEdges.filter(edge =>
       (!filterRelation || edge.type === filterRelation) &&
-      (!filterType || G.nodes[edge.a].type === filterType || G.nodes[edge.b].type === filterType) &&
-      (!searchVal || G.nodes[edge.a].label.toLowerCase().includes(searchVal) || G.nodes[edge.b].label.toLowerCase().includes(searchVal))
+      (!filterType || G.nodes[edge.a].type === filterType || G.nodes[edge.b].type === filterType)
     );
+    const visibleNodeIds = new Set();
+    scopeAnchors.forEach(id => { if (G.nodes[id]) visibleNodeIds.add(id); });
+    if (filterType) {
+      candidates.forEach(id => {
+        if (G.nodes[id].type === filterType) visibleNodeIds.add(id);
+      });
+      if (filterType === 'planet') matchingEdges.forEach(edge => {
+        visibleNodeIds.add(edge.a);
+        visibleNodeIds.add(edge.b);
+      });
+    } else if (filterRelation) {
+      matchingEdges.forEach(edge => {
+        visibleNodeIds.add(edge.a);
+        visibleNodeIds.add(edge.b);
+      });
+    } else {
+      candidates.forEach(id => visibleNodeIds.add(id));
+    }
+    const visibleEdges = matchingEdges.filter(edge => visibleNodeIds.has(edge.a) && visibleNodeIds.has(edge.b));
+    visibleGraphEdgeIds = new Set(visibleEdges.map(edge => edge.i));
+    if (selectedGraphNode && !visibleNodeIds.has(selectedGraphNode)) selectedGraphNode = null;
+    if (selectedGraphEdge !== null && !visibleGraphEdgeIds.has(selectedGraphEdge)) selectedGraphEdge = null;
+
+    const visibleNodeList = [...visibleNodeIds];
+    const layoutKey = `${visibleNodeList.slice().sort().join(',')}|${visibleEdges.map(edge => edge.i).sort((a, b) => a - b).join(',')}`;
+    if (layoutKey !== graphLayoutKey) {
+      graphPositions = GRAPH.hierarchyLayout(G, visibleNodeList, 920, 760);
+      graphLayoutKey = layoutKey;
+    }
+    const graphHeight = graphPositions.height || 480;
+    const graphSvg = document.getElementById('graphFullSVG');
+    graphSvg.setAttribute('viewBox', `0 0 920 ${graphHeight}`);
+    graphSvg.style.height = `${graphHeight}px`;
+
+    document.getElementById('graphTypeLegend').innerHTML = [...new Set(visibleNodeList.map(id => G.nodes[id].type))]
+      .map(type => {
+        const details = GRAPH.TYPE[type];
+        return `<span class="graph-legend-item" role="listitem"><span class="graph-legend-dot" style="background:${details.color}"></span>${details.label}</span>`;
+      }).join('');
+
     const summary = document.getElementById('graphSummary');
-    summary.textContent = `${matchingNodes.length} of ${nodeIds.length} nodes · ${matchingEdges.length} of ${G.edges.length} relationships`;
+    const scopeLabel = scopeNode ? ` · Focus: ${G.nodes[scopeNode].label}` : '';
+    summary.textContent = `${visibleNodeIds.size} of ${nodeIds.length} nodes · ${visibleEdges.length} of ${G.edges.length} relationships${scopeLabel}`;
     const svgInner = GRAPH.svg(G, graphPositions, {
       focus: selectedGraphNode,
-      edges: G.edges,
+      nodes: visibleNodeList,
+      edges: visibleEdges,
       query: searchVal,
       filterType,
       edgeType: filterRelation,
       edgeSel: selectedGraphEdge
     });
 
-    const svgEl = document.getElementById('graphFullSVG');
-    svgEl.innerHTML = svgInner;
+    graphSvg.innerHTML = svgInner;
     if (selectedGraphEdge !== null) showGraphEdgeDetails(G.edges.find(edge => edge.i === selectedGraphEdge));
     else if (selectedGraphNode) showGraphNodeDetails(selectedGraphNode);
+    else {
+      document.getElementById('graphInfo').textContent = visibleNodeIds.size
+        ? 'Select a node or relationship to inspect its scientific context.'
+        : 'No network data matches the selected filters.';
+    }
   }
 
   function showGraphNodeDetails(nodeId) {
@@ -2016,30 +2162,54 @@ document.addEventListener('DOMContentLoaded', () => {
     if (node.body) {
       const body = document.createElement('span');
       body.className = 'graph-info-meta';
-      body.textContent = `Planetary body: ${node.body}`;
+      const bodyName = typeof BODIES !== 'undefined' && BODIES[node.body] ? BODIES[node.body].name : node.body;
+      body.textContent = `Planetary body: ${bodyName}`;
       panel.appendChild(body);
+    }
+    if (node.type === 'region' && Number.isFinite(node.lat) && Number.isFinite(node.lon)) {
+      const location = document.createElement('span');
+      location.className = 'graph-info-meta';
+      location.textContent = `Coordinates: ${node.lat.toFixed(2)}°, ${node.lon.toFixed(2)}°${node.country ? ` · ${node.country}` : ''}`;
+      panel.appendChild(location);
+    }
+    if (node.type === 'planet') {
+      const locationCount = (G.adj[nodeId] || []).filter(({ to, e }) => e.status === 'hierarchy' && G.nodes[to].type === 'region').length;
+      const locations = document.createElement('span');
+      locations.className = 'graph-info-meta';
+      locations.textContent = `${locationCount} child location${locationCount === 1 ? '' : 's'} in the network`;
+      panel.appendChild(locations);
     }
     if (node.type === 'region' && REG[node.region]) {
       const description = document.createElement('p');
       description.textContent = REG[node.region].desc;
       panel.appendChild(description);
     }
-    const neighbors = G.adj[nodeId] || [];
+    const neighbors = (G.adj[nodeId] || []).filter(({ e }) => visibleGraphEdgeIds.has(e.i));
     const summary = document.createElement('span');
     summary.className = 'graph-info-meta';
     summary.textContent = `${neighbors.length} connected relationship${neighbors.length === 1 ? '' : 's'}`;
     panel.appendChild(summary);
     if (neighbors.length) {
       const list = document.createElement('ul');
-      neighbors.slice(0, 6).forEach(({ to, e }) => {
+      const visibleNeighbors = node.type === 'planet' ? neighbors : neighbors.slice(0, 6);
+      visibleNeighbors.forEach(({ to, e }) => {
         const item = document.createElement('li');
         const relation = document.createElement('button');
         relation.type = 'button';
         relation.className = 'graph-edge-link';
         relation.textContent = `${G.nodes[to].label} · ${e.type}`;
         relation.addEventListener('click', () => {
-          selectedGraphNode = null;
-          selectedGraphEdge = e.i;
+          if (node.type === 'planet' && G.nodes[to].type === 'region') {
+            selectedGraphNode = to;
+            scopedGraphNode = to;
+            document.getElementById('graphSearch').value = '';
+            document.getElementById('graphFilter').value = '';
+            document.getElementById('graphRelationFilter').value = '';
+            selectedGraphEdge = null;
+          } else {
+            selectedGraphNode = null;
+            selectedGraphEdge = e.i;
+          }
           renderFullGraph();
         });
         item.appendChild(relation);
@@ -2099,7 +2269,8 @@ document.addEventListener('DOMContentLoaded', () => {
     graphSearch.value = '';
     document.getElementById('graphFilter').value = '';
     document.getElementById('graphRelationFilter').value = '';
-    selectedGraphNode = selRegion ? 'r:' + selRegion : 'r:atacama';
+    scopedGraphNode = null;
+    selectedGraphNode = null;
     selectedGraphEdge = null;
     renderFullGraph();
   });
@@ -2111,6 +2282,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (target.classList.contains('gnode')) {
       selectedGraphNode = target.dataset.node;
       selectedGraphEdge = null;
+      if (G.nodes[selectedGraphNode].type === 'region' || G.nodes[selectedGraphNode].type === 'planet') {
+        scopedGraphNode = selectedGraphNode;
+        graphSearch.value = '';
+        document.getElementById('graphFilter').value = '';
+        document.getElementById('graphRelationFilter').value = '';
+      }
       renderFullGraph();
     } else {
       selectedGraphEdge = Number(target.dataset.edge);
@@ -2127,73 +2304,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ============================================================
-     3D FLOATING GLOBE LABELS (PROJECT 3D TO SCREEN 2D)
-     ============================================================ */
-  const labelsContainer = document.getElementById('globeLabels');
-
-  function updateGlobeProjectedLabels() {
-    if (!GLOBE.S.renderer || !GLOBE.S.camera) return;
-    const canvas = GLOBE.S.renderer.domElement;
-    const W = canvas.clientWidth, H = canvas.clientHeight;
-    const cam = GLOBE.S.camera;
-    const mainBody = GLOBE.S.main;
-
-    const visibleRegions = REGIONS.filter(r => r.body === mainBody);
-    let html = '';
-
-    visibleRegions.forEach(r => {
-      const bodyObj = GLOBE.S.bodies[r.body];
-      if (!bodyObj || !bodyObj.pm[r.id]) return;
-
-      const dotMesh = bodyObj.pm[r.id].dot;
-      const worldPos = dotMesh.getWorldPosition(new THREE.Vector3());
-      const proj = worldPos.clone().project(cam);
-
-      // Check if node is in front of camera lens and within view
-      if (proj.z > 0.999) return;
-      const x = (proj.x * 0.5 + 0.5) * W;
-      const y = (-proj.y * 0.5 + 0.5) * H;
-      if (x < 15 || x > W - 15 || y < 15 || y > H - 15) return;
-
-      let matchTag = '';
-      if (r.body === 'earth') {
-        const topExt = ENG.rank(r, REGIONS.filter(x => x.body !== 'earth'));
-        if (topExt.length) {
-          matchTag = `<span class="match-tag">(${Math.round(topExt[0].adjusted)}% Match)</span>`;
-        }
-      }
-
-      html += `
-        <div class="globe-label" data-id="${r.id}" style="left:${x}px;top:${y - 10}px">
-          ${r.name.split('(')[0].trim()} ${matchTag}
-        </div>
-      `;
-    });
-
-    labelsContainer.innerHTML = html;
-
-    labelsContainer.querySelectorAll('.globe-label').forEach(lbl => {
-      lbl.addEventListener('click', () => {
-        selectRegion(lbl.dataset.id);
-      });
-    });
-  }
-
-  // Continuously refresh 3D label projection
-  setInterval(updateGlobeProjectedLabels, 400);
-
-  /* ============================================================
      INITIALIZATION RUN
      ============================================================ */
   initKnowledgeNetwork();
-  selectRegion('atacama');
+  selectRegion('atacama', false);
   renderUpcomingMissionsList();
   renderAnalogsCatalogue();
-  renderMissionsTimeline();
   renderDataSourcesGrid();
   renderResearchPapers();
   initScoutMode();
   updateOverviewWidget('earth');
+  openPageFromHash();
 
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

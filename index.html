@@ -6,7 +6,8 @@
 <title>NASA — Planetary Analog Intelligence</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%230a1428'/><text x='16' y='22' text-anchor='middle' fill='%2338d8ff' font-size='16' font-family='Arial'>☉</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261115-network-v3">
+<link rel="stylesheet" href="style.css?v=20261118-planetary-sites-v4">
+<link rel="stylesheet" href="planets.css?v=20261118-planetary-sites-v4">
 </head>
 <body>
 
@@ -14,29 +15,50 @@
 <nav id="topnav">
   <div class="nav-left">
     <div class="nasa-insignia" title="NASA — National Aeronautics and Space Administration">
-      <svg viewBox="0 0 110 92" width="46" height="38">
-        <defs>
-          <radialGradient id="meatballBlue" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#0b3d91"/>
-            <stop offset="100%" stop-color="#062254"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="55" cy="46" rx="44" ry="44" fill="url(#meatballBlue)"/>
-        <!-- Red Aeronautics Vector -->
-        <path d="M12 58 Q 55 18 96 32 Q 58 42 35 70 Z" fill="#fc3d21"/>
-        <path d="M22 62 Q 58 32 94 36" stroke="#fff" stroke-width="1.2" fill="none" opacity="0.6"/>
-        <!-- Orbit Ellipse -->
-        <ellipse cx="55" cy="46" rx="42" ry="14" fill="none" stroke="#fff" stroke-width="2.5" transform="rotate(-30 55 46)"/>
-        <!-- Star points -->
-        <circle cx="28" cy="30" r="1.5" fill="#fff"/>
-        <circle cx="38" cy="22" r="1.2" fill="#fff"/>
-        <circle cx="75" cy="26" r="1.4" fill="#fff"/>
-        <circle cx="82" cy="62" r="1.2" fill="#fff"/>
-        <circle cx="48" cy="68" r="1" fill="#fff"/>
-        <!-- Text NASA -->
-        <text x="55" y="54" text-anchor="middle" font-family="'Space Grotesk', 'Arial Black', sans-serif" font-weight="900" font-size="21" fill="#ffffff" letter-spacing="1">NASA</text>
-      </svg>
-    </div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="31" viewBox="0 0 680 510">
+  <defs>
+    <path id="sp" d="M0,-10 Q1.5,-1.5 10,0 Q1.5,1.5 0,10 Q-1.5,1.5 -10,0 Q-1.5,-1.5 0,-10Z" fill="#fff"/>
+  </defs>
+  <g transform="translate(50 20)">
+    <!-- blue sphere -->
+    <circle cx="268" cy="240" r="227" fill="#0b3d91"/>
+
+    <!-- stars -->
+    <g fill="#fff">
+      <circle cx="267" cy="30" r="2"/><circle cx="225" cy="75" r="2.5"/>
+      <circle cx="233" cy="79" r="2"/><circle cx="222" cy="84" r="2"/>
+      <circle cx="262" cy="75" r="2"/><circle cx="276" cy="68" r="2"/>
+      <circle cx="314" cy="105" r="2.5"/><circle cx="183" cy="120" r="2"/>
+      <circle cx="191" cy="129" r="2"/><circle cx="415" cy="300" r="2"/>
+      <circle cx="385" cy="320" r="2"/><circle cx="440" cy="328" r="2.5"/>
+      <circle cx="378" cy="332" r="2"/><circle cx="125" cy="345" r="2"/>
+      <circle cx="100" cy="347" r="2"/><circle cx="120" cy="360" r="2"/>
+      <circle cx="162" cy="355" r="2"/><circle cx="185" cy="335" r="2"/>
+      <circle cx="205" cy="375" r="2"/><circle cx="252" cy="380" r="2"/>
+      <circle cx="375" cy="403" r="2"/>
+    </g>
+    <use href="#sp" transform="translate(313 52)"/>
+    <use href="#sp" transform="translate(205 125) scale(0.9)"/>
+    <use href="#sp" transform="translate(443 312) scale(0.9)"/>
+    <use href="#sp" transform="translate(421 360)"/>
+    <use href="#sp" transform="translate(183 408) scale(0.9)"/>
+
+    <!-- red vector (two swooshes) -->
+    <path d="M8 312 C150 255 300 220 400 160 C470 118 530 75 562 33
+             C520 100 450 150 370 190 C260 245 130 285 8 312 Z" fill="#fc3d21"/>
+    <path d="M75 442 C150 385 250 320 335 255 C410 195 490 120 560 38
+             C490 120 430 185 365 238 C290 312 190 390 75 442 Z" fill="#fc3d21"/>
+
+    <!-- white orbit -->
+    <ellipse cx="275" cy="232" rx="178" ry="82" transform="rotate(52 275 232)"
+             fill="none" stroke="#fff" stroke-width="3"/>
+
+    <!-- lettering -->
+    <text x="75" y="280" textLength="395" lengthAdjust="spacingAndGlyphs"
+          font-family="'Arial Black','Helvetica Neue',Arial,sans-serif"
+          font-weight="900" font-size="121" fill="#fff">NASA</text>
+  </g>
+</svg>
     <div class="brand">
       <span class="brand-title">NASA</span>
       <span class="brand-subtitle">Planetary Analog Intelligence</span>
@@ -44,12 +66,11 @@
   </div>
 
   <div class="nav-tabs">
-    <button class="nav-tab active" data-tab="home"><span class="tab-icon">🏠</span> Home</button>
-    <button class="nav-tab" data-tab="explore"><span class="tab-icon">🔭</span> Explore</button>
-    <button class="nav-tab" data-tab="analogs"><span class="tab-icon">🌍</span> Earth Analogs</button>
-    <button class="nav-tab" data-tab="missions"><span class="tab-icon">🚀</span> Missions</button>
-    <button class="nav-tab" data-tab="datasources"><span class="tab-icon">📊</span> Data Sources</button>
-    <button class="nav-tab" data-tab="research"><span class="tab-icon">🔬</span> Research</button>
+    <a class="nav-tab active" href="#tab-home" data-tab="home" aria-controls="tab-home" aria-current="page" title="Home — main opening interface"><span class="tab-icon">🏠</span> Home</a>
+    <a class="nav-tab" href="#compareModal" data-tab="compare" aria-controls="compareModal"><span class="tab-icon">⚖️</span> Analog Comparison</a>
+    <a class="nav-tab" href="#graphModal" data-tab="knowledge" aria-controls="graphModal"><span class="tab-icon">🌐</span> Knowledge Networks</a>
+    <a class="nav-tab" href="#tab-datasources" data-tab="datasources" aria-controls="tab-datasources" title="Open Space Agency Datasets"><span class="tab-icon">📊</span> Data Sources</a>
+    <a class="nav-tab" href="#tab-research" data-tab="research" aria-controls="tab-research" title="Planetary Science Literature &amp; Evidence"><span class="tab-icon">🔬</span> Research</a>
   </div>
 
   <div class="nav-right">
@@ -58,10 +79,6 @@
       <input type="text" id="globalSearch" placeholder="Search locations, regions..." autocomplete="off">
       <div id="searchResults" class="search-dropdown"></div>
     </div>
-    <button class="nav-icon-btn" id="audioToggle" title="Audio Soundscapes: ON">🔊</button>
-    <button class="nav-icon-btn" id="scoutModeBtn" title="Scout Mode / Twin Finder">🎯</button>
-    <button class="nav-icon-btn" id="notifBtn" title="Dataset Alerts">🔔<span class="notif-badge"></span></button>
-    <div class="user-avatar" title="Planetary Science Investigator">GS</div>
   </div>
 </nav>
 
@@ -70,7 +87,7 @@
 
   <!-- ===== HOME TAB ===== -->
   <section id="tab-home" class="tab-content active">
-    <div class="home-grid">
+    <div class="home-grid" id="homeGrid">
 
       <!-- LEFT SIDEBAR -->
       <aside class="sidebar-left">
@@ -85,7 +102,7 @@
               <div class="planet-thumb earth-thumb"></div>
               <div class="planet-btn-info">
                 <span class="planet-name">Earth</span>
-                <span class="planet-role">14 Terrestrial Analogs</span>
+                <span class="planet-role">17 Terrestrial Analog Sites</span>
               </div>
             </button>
             <button class="planet-btn" data-body="moon">
@@ -194,46 +211,32 @@
         </div>
       </aside>
 
-      <!-- CENTER 3D GLOBE HERO AREA -->
+      <!-- CENTER SOLAR SYSTEM HERO (planets.html / planets.css / planets.js) -->
       <div class="center-area">
-        <div id="globeContainer" class="globe-wrap">
-          <div id="globeHost"></div>
+        <div id="solarHero" class="solar-hero" tabindex="0" role="application" aria-label="Interactive Sun, Earth, Moon and Mars scope">
+          <canvas id="ssGl" class="ss-gl"></canvas>
+          <div id="ssLabels" class="ss-labels"></div>
+          <button type="button" id="ssPause" class="ss-pause" aria-label="Pause planetary motion" title="Pause planetary motion" aria-pressed="false">
+            <svg class="ss-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+            <svg class="ss-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
 
-          <!-- Dynamic 3D Positioned Labels Overlay -->
-          <div id="globeLabels"></div>
-
-          <!-- Floating Orbiting Telemetry HUD -->
-          <div class="globe-telemetry">
-            <div class="telemetry-pill">
-              <span class="tele-dot"></span>
-              <span class="tele-label">SATELLITE ORBIT:</span>
-              <span class="tele-val">ALT 420 KM &bull; INC 51.6°</span>
-            </div>
-            <div class="telemetry-pill" id="targetSitePill">
-              <span class="tele-label">TARGET PAIR:</span>
-              <span class="tele-val" id="targetSiteVal">Gale Crater (Mars)</span>
-            </div>
+          <!-- Best analog pair, fed by the similarity engine -->
+          <div class="ss-target" id="targetSitePill">
+            <span class="ss-tdot"></span>
+            <span class="ss-tlabel">TOP-RANKED ANALOG:</span>
+            <span class="ss-tval" id="targetSiteVal">Gale Crater (Mars)</span>
           </div>
 
-          <!-- Center Bottom Floating Globe Controls -->
-          <div class="globe-bottom-dock">
-            <div class="globe-dock-controls">
-              <button class="dock-btn" id="zoomIn" title="Zoom in">+</button>
-              <button class="dock-btn dock-center-btn" id="zoomReset" title="Reset View & Center">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
-                </svg>
-              </button>
-              <button class="dock-btn" id="zoomOut" title="Zoom out">−</button>
-              <button class="dock-btn" id="toggleRotation" title="Toggle Auto-Rotation">⟳</button>
-            </div>
-          </div>
+          <aside id="ssInfo" class="ss-hud ss-hidden"><div class="ss-frame ss-pane"></div></aside>
+          <a class="ss-attribution" href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Planet textures: Solar System Scope · CC BY 4.0</a>
         </div>
       </div>
 
-      <!-- RIGHT SIDEBAR — REGION PROFILE & METRICS (MATCHING REFERENCE UI) -->
-      <aside class="sidebar-right">
+      <!-- CENTERED LANDSCAPE REGION PROFILE -->
+      <aside class="sidebar-right" id="regionProfileOverlay" role="dialog" aria-modal="true" aria-labelledby="regionTitle" aria-hidden="true">
         <div class="glass-card card-region" id="regionCard">
+          <button type="button" class="modal-close region-profile-close" id="regionProfileClose" aria-label="Close location details">✕</button>
 
           <!-- Card Header & Match Score Ring Badge -->
           <div class="region-top-bar">
@@ -246,14 +249,14 @@
             </div>
 
             <!-- Radial Progress Match Ring -->
-            <div class="match-ring-box" title="Confidence-Adjusted Multi-Parameter Match">
+            <div class="match-ring-box" title="Relative confidence-adjusted screening score; not a probability">
               <svg class="ring-svg" viewBox="0 0 44 44">
                 <circle class="ring-bg" cx="22" cy="22" r="18"/>
                 <circle class="ring-fg" id="matchRingCircle" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="9.0"/>
               </svg>
               <div class="ring-text">
                 <span class="ring-num" id="matchPct">92%</span>
-                <span class="ring-sub">Match</span>
+                <span class="ring-sub">Screening</span>
               </div>
             </div>
           </div>
@@ -287,7 +290,7 @@
           <!-- Informational Synthesis Footnote -->
           <div class="region-info-note" id="regionNote">
             <span class="info-icon">ℹ</span>
-            <span class="info-text" id="regionNoteText">High similarity due to extreme aridity, hypobaric pressure, and volcanic basalt terrain.</span>
+            <span class="info-text" id="regionNoteText">Analog scores are confidence-adjusted screening indices based on curated, incomplete site data—not probabilities or confirmed equivalence.</span>
           </div>
 
           <!-- Action Buttons -->
@@ -352,7 +355,6 @@
             <span class="card-icon">🚀</span>
             <h3 class="card-title">Upcoming Missions</h3>
           </div>
-          <button class="btn-text-link" id="viewAllMissions">View All →</button>
         </div>
 
         <div class="missions-list" id="missionsList">
@@ -439,15 +441,6 @@
         </div>
       </div>
       <div class="analog-grid" id="analogGrid"></div>
-    </div>
-  </section>
-
-  <!-- ===== MISSIONS TAB ===== -->
-  <section id="tab-missions" class="tab-content">
-    <div class="missions-page">
-      <h2>Planetary Exploration Missions</h2>
-      <p class="page-sub">Missions whose telemetry, instruments, and samples calibrate Earth analog evaluations.</p>
-      <div class="missions-timeline" id="missionsTimeline"></div>
     </div>
   </section>
 
@@ -627,13 +620,14 @@
       <div class="graph-modal-header">
         <div>
           <h3>🌐 Inter-Planetary Knowledge Network</h3>
-          <p class="modal-sub">Explore catalogued and computed links across planetary regions, missions, instruments, observations, and literature.</p>
+          <p class="modal-sub">Explore planetary bodies, their locations, and connected missions, instruments, datasets, and literature.</p>
         </div>
         <div class="graph-controls-row">
           <input type="search" id="graphSearch" placeholder="Search nodes (e.g., Lonar, M³, Gale)..." class="styled-input" aria-label="Search network nodes">
           <select id="graphFilter" class="styled-select" aria-label="Filter by node type">
             <option value="">All Node Types</option>
-            <option value="region">Regions</option>
+            <option value="planet">Planetary bodies</option>
+            <option value="region">Locations</option>
             <option value="mission">Missions</option>
             <option value="instrument">Instruments</option>
             <option value="observation">Observations</option>
@@ -643,6 +637,7 @@
           </select>
           <select id="graphRelationFilter" class="styled-select" aria-label="Filter by relationship">
             <option value="">All Relationships</option>
+            <option value="has location">Planetary body → location</option>
             <option value="proposed analog">Proposed analogs</option>
             <option value="computed analog">Computed analogs</option>
             <option value="explored by">Explored by</option>
@@ -650,29 +645,32 @@
             <option value="produced">Instrument output</option>
             <option value="covers">Dataset coverage</option>
           </select>
-          <button type="button" class="btn-outline graph-reset-btn" id="graphResetBtn">Reset</button>
+          <button type="button" class="btn-outline graph-reset-btn" id="graphResetBtn" title="Clear the current focus and show the full network">Show All</button>
         </div>
       </div>
       <div class="graph-summary-row">
         <span id="graphSummary" aria-live="polite">Preparing network…</span>
-        <span class="graph-evidence-key"><i class="graph-key-dot key-curated"></i>Catalogued link <i class="graph-key-dot key-hypothesis"></i>Proposed analog <i class="graph-key-line"></i>Computed analog</span>
+        <span class="graph-evidence-key"><i class="graph-key-dot key-hierarchy"></i>Planetary hierarchy <i class="graph-key-dot key-curated"></i>Catalogued link <i class="graph-key-dot key-hypothesis"></i>Proposed analog <i class="graph-key-line"></i>Computed analog</span>
       </div>
       <div id="graphTypeLegend" class="graph-legend graph-type-legend" role="list" aria-label="Network node types"></div>
-      <svg id="graphFullSVG" viewBox="0 0 920 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive inter-planetary knowledge network"></svg>
+      <div class="graph-canvas-scroll" tabindex="0" aria-label="Scrollable network graph">
+        <svg id="graphFullSVG" viewBox="0 0 920 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive inter-planetary knowledge network"></svg>
+      </div>
       <div id="graphInfo" class="graph-info-panel" aria-live="polite">Select a node or relationship to inspect its scientific context.</div>
     </div>
   </div>
 
 </main>
 
-<!-- Three.js -->
+<!-- Three.js + OrbitControls (same r128 build) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
 <!-- Engine & Platform Core -->
 <script src="data.js?v=20261115"></script>
 <script src="engine.js?v=20261114"></script>
-<script src="graph.js?v=20261115-network-v3"></script>
-<script src="globe.js?v=20261114"></script>
-<script src="app.js?v=20261115-network-v3"></script>
+<script src="graph.js?v=20261115-network-v8"></script>
+<script src="planets.js?v=20261118-planetary-sites-v4"></script>
+<script src="app.js?v=20261118-planetary-sites-v4"></script>
 </body>
 </html>

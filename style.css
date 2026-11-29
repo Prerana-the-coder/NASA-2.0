@@ -60,6 +60,10 @@ body {
     radial-gradient(circle 500px at 15% 90%, rgba(10, 50, 80, 0.18) 0%, transparent 70%);
 }
 
+body.region-profile-open {
+  overflow: hidden;
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -101,18 +105,21 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.15;
+  flex: 0 0 185.16px;
+  width: 185.16px;
+  height: 29.97px;
 }
 
 .brand-title {
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
-  font-size: 1.25rem;
+  font-size: 1.24rem;
   letter-spacing: 1.2px;
   color: var(--text-bright);
 }
 
 .brand-subtitle {
-  font-size: 0.68rem;
+  font-size: 0.60rem;
   color: var(--text-muted);
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -132,6 +139,7 @@ body {
   border: none;
   color: var(--text-muted);
   font: 500 0.82rem/1 'Inter', sans-serif;
+  text-decoration: none;
   padding: 8px 16px;
   border-radius: 20px;
   cursor: pointer;
@@ -336,7 +344,7 @@ body {
    ============================================================ */
 .home-grid {
   display: grid;
-  grid-template-columns: 240px 1fr 320px;
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: 18px;
   padding: 18px 24px 0;
   min-height: calc(100vh - 58px - 320px);
@@ -618,190 +626,65 @@ body {
 }
 
 /* ============================================================
-   CENTER 3D GLOBE HERO
+   CENTER HERO — styled in planets.css (.solar-hero)
+   The old 3D globe styles were removed.
    ============================================================ */
-.globe-wrap {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  min-height: 440px;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, rgba(10, 24, 50, 0.5), rgba(4, 8, 16, 0.95));
-  border: 1px solid var(--border-subtle);
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(10, 30, 70, 0.25);
-}
-
-#globeHost {
-  width: 100%;
-  height: 100%;
-  min-height: 440px;
-}
-
-#globeHost canvas {
-  border-radius: var(--radius-xl);
-}
-
-/* Globe Telemetry HUD */
-.globe-telemetry {
-  position: absolute;
-  top: 18px;
-  left: 20px;
+.center-area {
+  min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none;
 }
-
-.telemetry-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(8, 16, 32, 0.75);
-  border: 1px solid var(--border-subtle);
-  border-radius: 20px;
-  padding: 4px 12px;
-  backdrop-filter: blur(10px);
-}
-
-.tele-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent-cyan);
-  box-shadow: 0 0 6px var(--accent-cyan);
-}
-
-.tele-label {
-  font-size: 0.65rem;
-  color: var(--text-muted);
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
-
-.tele-val {
-  font-size: 0.68rem;
-  color: var(--accent-cyan);
-  font-family: 'Space Grotesk', monospace;
-  font-weight: 600;
-}
-
-/* 3D Projected Labels Overlay */
-#globeLabels {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.globe-label {
-  position: absolute;
-  background: rgba(10, 18, 38, 0.88);
-  border: 1px solid var(--border-focus);
-  border-radius: 20px;
-  padding: 4px 10px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text-bright);
-  white-space: nowrap;
-  transform: translate(-50%, -100%);
-  pointer-events: auto;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 10px rgba(56, 216, 255, 0.2);
-  transition: var(--transition);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.globe-label::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 6px;
-  height: 4px;
-  border-left: 3px solid transparent;
-  border-right: 3px solid transparent;
-  border-top: 4px solid var(--border-focus);
-}
-
-.globe-label:hover {
-  background: rgba(20, 35, 70, 0.95);
-  border-color: var(--accent-cyan);
-  transform: translate(-50%, -110%) scale(1.05);
-}
-
-.match-tag {
-  color: var(--accent-emerald);
-  font-weight: 700;
-  font-family: 'Space Grotesk', sans-serif;
-}
-
-/* Bottom Center Dock Controls */
-.globe-bottom-dock {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: auto;
-}
-
-.globe-dock-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(10, 18, 38, 0.85);
-  border: 1px solid var(--border-focus);
-  border-radius: 30px;
-  padding: 4px 8px;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-}
-
-.dock-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-main);
-  font-size: 1.1rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: var(--transition);
-}
-
-.dock-btn:hover {
-  background: rgba(56, 216, 255, 0.15);
-  color: var(--accent-cyan);
-  border-color: var(--border-subtle);
-}
-
-.dock-center-btn {
-  background: rgba(56, 216, 255, 0.12);
-  color: var(--accent-cyan);
-}
+.center-area > .solar-hero { flex: 1 1 auto; }
 
 /* ============================================================
-   RIGHT SIDEBAR — REGION PROFILE & METRICS (AS IN REFERENCE)
+   CENTERED LANDSCAPE REGION PROFILE
    ============================================================ */
 .sidebar-right {
+  display: none;
+}
+
+.home-grid.has-region-selection .sidebar-right {
   display: flex;
-  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: rgba(4, 8, 16, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .card-region {
-  padding: 16px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.35fr);
+  grid-template-areas:
+    "header header"
+    "banner tabs"
+    "banner metrics"
+    "context context"
+    "note note"
+    "actions actions";
+  gap: 12px 18px;
+  width: min(1120px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.region-profile-close {
+  z-index: 1;
 }
 
 .region-top-bar {
+  grid-area: header;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  padding-right: 40px;
+  margin-bottom: 0;
 }
 
 .region-badge-group {
@@ -885,12 +768,14 @@ body {
 
 /* Region Landscape Banner */
 .region-banner-wrap {
+  grid-area: banner;
   position: relative;
   width: 100%;
-  height: 90px;
+  height: 100%;
+  min-height: 280px;
   border-radius: var(--radius-md);
   overflow: hidden;
-  margin-bottom: 12px;
+  margin-bottom: 0;
   background: var(--bg-deep);
   border: 1px solid var(--border-subtle);
 }
@@ -928,10 +813,11 @@ body {
 
 /* Category Tabs */
 .fp-tabs {
+  grid-area: tabs;
   display: flex;
   gap: 2px;
   border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 .fp-tab {
@@ -958,12 +844,14 @@ body {
 
 /* Fingerprint Progress Bars Stack */
 .fp-content {
+  grid-area: metrics;
   display: flex;
   flex-direction: column;
   gap: 8px;
   max-height: 260px;
   overflow-y: auto;
-  margin-bottom: 12px;
+  min-height: 0;
+  margin-bottom: 0;
 }
 
 .fp-bar-row {
@@ -1040,11 +928,12 @@ body {
 }
 
 .site-context {
+  grid-area: context;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 4px 0 12px;
-  max-height: 360px;
+  margin: 0;
+  max-height: 190px;
   overflow-y: auto;
   padding-right: 3px;
 }
@@ -1136,6 +1025,7 @@ body {
 
 /* Informational Note Footnote */
 .region-info-note {
+  grid-area: note;
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -1143,7 +1033,7 @@ body {
   border: 1px solid rgba(56, 216, 255, 0.15);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 .info-icon {
@@ -1159,8 +1049,9 @@ body {
 }
 
 .region-actions {
-  display: flex;
-  flex-direction: column;
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -1258,27 +1149,25 @@ body {
 #graphFullSVG .gnode:focus,
 #graphFullSVG .gedge:focus {
   outline: none;
-  filter: drop-shadow(0 0 5px rgba(56, 216, 255, 0.9));
-}
-
-#knowledgeSVG .gnode:hover,
-#graphFullSVG .gnode:hover {
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
+  filter: drop-shadow(0 0 5px rgba(170, 240, 179, 0.9));
 }
 
 #knowledgeSVG .glabel,
 #graphFullSVG .glabel {
-  fill: var(--text-main);
-  font: 9px Inter, sans-serif;
+  fill: #fff;
+  font: 8.5px Inter, sans-serif;
   paint-order: stroke;
   stroke: rgba(6, 10, 20, 0.9);
   stroke-width: 2px;
   stroke-linejoin: round;
   pointer-events: none;
+  opacity: 1;
+  visibility: visible;
 }
 
+#knowledgeSVG .glabel { font-size: 7px; }
+
 .gedge-hit { pointer-events: stroke; }
-.gedge:hover line:first-child,
 .gedge:focus line:first-child,
 .gedge.is-selected line:first-child { stroke-width: 3px; }
 
@@ -1577,13 +1466,14 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 0;
+  padding: 14px 16px 16px;
   cursor: pointer;
   transition: var(--transition);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .analog-card:hover {
@@ -1621,6 +1511,25 @@ body {
   border: 1px solid rgba(124, 240, 181, 0.5);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   z-index: 2;
+}
+
+.analog-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 2px;
+}
+
+.analog-card-top .analog-card-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.analog-card-top .analog-card-badge {
+  position: static;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .analog-match-tag {
@@ -1677,12 +1586,16 @@ body {
   font-weight: 700;
   color: var(--text-bright);
   margin-bottom: 2px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .analog-card-loc {
   font-size: 0.72rem;
   color: var(--text-muted);
   margin-bottom: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .analog-card-desc {
@@ -1690,12 +1603,15 @@ body {
   color: var(--text-muted);
   line-height: 1.5;
   margin-bottom: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .analog-card-params {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+  min-width: 0;
 }
 
 .param-chip {
@@ -1949,6 +1865,22 @@ body {
 .modal-wide { max-width: 950px; }
 .modal-graph { max-width: 1040px; }
 
+#graphModal .modal-graph {
+  background:
+    linear-gradient(180deg, rgba(210, 239, 255, 0.13), rgba(150, 210, 255, 0.04) 2px, transparent 20%),
+    radial-gradient(ellipse at 10% 0%, rgba(78, 177, 255, 0.12), transparent 42%),
+    radial-gradient(ellipse at 100% 100%, rgba(75, 96, 198, 0.09), transparent 44%),
+    linear-gradient(135deg, rgba(13, 31, 64, 0.76), rgba(24, 26, 69, 0.72) 54%, rgba(3, 8, 24, 0.76));
+  border-color: rgba(105, 190, 255, 0.25);
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.58),
+    0 1px 0 rgba(220, 244, 255, 0.18) inset,
+    1px 0 0 rgba(89, 177, 255, 0.08) inset,
+    0 -1px 0 rgba(67, 109, 220, 0.13) inset;
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  backdrop-filter: blur(25px) saturate(180%);
+}
+
 .modal-close {
   position: absolute;
   top: 16px;
@@ -1996,6 +1928,38 @@ body {
 }
 
 /* Compare Modal */
+#compareModal .modal-card {
+  isolation: isolate;
+  background: transparent;
+}
+
+#compareModal .modal-card::before,
+#compareModal .modal-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+#compareModal .modal-card::before {
+  z-index: -2;
+  /* NASA/JPL-Caltech PIA19344 artist concept */
+  background: url("./assets/planetary-comparison-bg.jpg") center / cover no-repeat;
+  filter: blur(2px);
+  transform: scale(1.015);
+}
+
+#compareModal .modal-card::after {
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 82% 16%, rgba(25, 176, 224, 0.2), transparent 44%),
+    radial-gradient(ellipse at 18% 78%, rgba(38, 91, 190, 0.18), transparent 48%),
+    linear-gradient(135deg, rgba(3, 10, 28, 0.82), rgba(4, 13, 33, 0.84));
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+}
+
 .compare-controls {
   display: flex;
   align-items: flex-end;
@@ -2407,6 +2371,7 @@ body {
 }
 
 .key-curated { background: #4a7bc0; }
+.key-hierarchy { background: #c4b5fd; }
 .key-hypothesis { background: var(--accent-amber); }
 .graph-key-line {
   width: 14px;
@@ -2417,12 +2382,23 @@ body {
 
 .graph-type-legend { margin: 0 2px 8px; }
 
-#graphFullSVG {
+.graph-canvas-scroll {
   width: 100%;
-  height: 460px;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: rgba(6, 12, 24, 0.6);
+}
+
+#graphFullSVG {
+  display: block;
+  width: 100%;
+  min-width: 920px;
+  height: 460px;
+  border: 0;
+  background: transparent;
   touch-action: manipulation;
 }
 
@@ -2669,32 +2645,83 @@ body {
   align-items: center;
   margin: 16px 0;
   padding: 16px;
-  background: rgba(6, 12, 24, 0.7);
+  background: rgba(6, 12, 24, 0.42);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .cmp-lens-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  --lens-accent: var(--accent-mars);
+  --lens-glow: rgba(255, 138, 80, 0.16);
+  --lens-image-glow: rgba(255, 138, 80, 0.13);
+  position: relative;
+  background: linear-gradient(145deg, rgba(22, 36, 60, 0.72), rgba(7, 15, 32, 0.56));
+  border: 1px solid rgba(153, 191, 226, 0.17);
+  border-left: 3px solid var(--lens-accent);
   border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.28),
+    0 1px 0 rgba(230, 245, 255, 0.11) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.025) inset;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.cmp-lens-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 120px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(9, 17, 31, 0.02), rgba(9, 17, 31, 0.12) 48%, rgba(8, 16, 32, 0.84)),
+    linear-gradient(115deg, var(--lens-image-glow), transparent 65%);
+}
+
+.cmp-lens-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(177, 210, 240, 0.3);
+  border-left-color: var(--lens-accent);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.38),
+    0 0 24px var(--lens-glow),
+    0 1px 0 rgba(230, 245, 255, 0.15) inset;
 }
 
 .cmp-lens-card.target-side {
-  border-left: 3px solid var(--accent-mars);
+  --lens-accent: var(--accent-mars);
+  --lens-glow: rgba(255, 138, 80, 0.17);
+  --lens-image-glow: rgba(255, 138, 80, 0.15);
 }
 
 .cmp-lens-card.analog-side {
-  border-left: 3px solid var(--accent-cyan);
+  --lens-accent: var(--accent-cyan);
+  --lens-glow: rgba(56, 216, 255, 0.17);
+  --lens-image-glow: rgba(56, 216, 255, 0.14);
 }
 
 .cmp-lens-img {
   width: 100%;
   height: 120px;
+  display: block;
   object-fit: cover;
+  filter: saturate(0.9) brightness(0.88);
+  transition: filter 220ms ease, transform 320ms ease;
+}
+
+.cmp-lens-card:hover .cmp-lens-img {
+  filter: saturate(1) brightness(0.98);
+  transform: scale(1.035);
 }
 
 .cmp-lens-body {
@@ -2834,14 +2861,15 @@ body {
    RESPONSIVE BREAKPOINTS
    ============================================================ */
 @media (max-width: 1240px) {
-  .home-grid { grid-template-columns: 220px 1fr 280px; gap: 14px; }
+  .home-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 14px; }
   .bottom-row { grid-template-columns: 1fr 1fr; }
   .card-missions { grid-column: span 2; }
 }
 
 @media (max-width: 980px) {
-  .home-grid { grid-template-columns: 1fr; }
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
   .sidebar-left, .sidebar-right { display: none; }
+  .home-grid.has-region-selection .sidebar-right { display: flex; }
   .bottom-row { grid-template-columns: 1fr; }
   .card-missions { grid-column: span 1; }
   .nav-tabs { display: none; }
@@ -2855,4 +2883,15 @@ body {
   .graph-controls-row .styled-input,
   .graph-controls-row .styled-select { flex-basis: 100%; }
   #graphFullSVG { height: 340px; }
+  .home-grid.has-region-selection .sidebar-right { padding: 12px; }
+  .card-region {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "banner" "tabs" "metrics" "context" "note" "actions";
+    max-height: calc(100vh - 24px);
+    padding: 18px;
+  }
+  .region-banner-wrap { height: 180px; min-height: 180px; }
+  .fp-content { max-height: 200px; }
+  .site-context { max-height: 160px; }
+  .region-actions { grid-template-columns: minmax(0, 1fr); }
 }
